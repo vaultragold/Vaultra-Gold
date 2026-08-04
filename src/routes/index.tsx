@@ -289,7 +289,7 @@ function Index() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    const sheetUrl = import.meta.env.VITE_GOOGLE_SHEET_URL;
+    const sheetUrl = import.meta.env.VITE_GOOGLE_SHEET_URL || "https://script.google.com/macros/s/AKfycbxEZv5z-dS7Vcc--oCznDt6vwnwNizkc5P0uSYZdnly7Pu0Be6WqO7mQUqfFD6iYILamg/exec";
     if (!sheetUrl) {
       toast.error("Google Sheet webhook URL is not configured. Please add VITE_GOOGLE_SHEET_URL to your environment.");
       return;
