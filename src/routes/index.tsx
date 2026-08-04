@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import logo from "@/assets/vaultra-logo.png.asset.json";
-import heroImg from "@/assets/hero-digital-gold-xxxx.jpg.asset.json";
+import logo from "@/assets/vaultra-logo.png";
+import heroImg from "@/assets/hero-digital-gold-xxxx.jpg";
 
 
 export const Route = createFileRoute("/")({
@@ -84,7 +84,7 @@ const stats = [
 function Logo({ className = "" }: { className?: string }) {
   return (
     <img
-      src={logo.url}
+      src={logo}
       alt="Vaultra — the modern vault for timeless gold"
       loading="eager"
       decoding="sync"
@@ -279,7 +279,7 @@ function Index() {
         <div className="relative">
           <div className="absolute -inset-3 rounded-sm border border-gold/30" aria-hidden="true" />
           <img
-            src={heroImg.url}
+            src={heroImg}
             alt="Your showroom's own digital gold app on a phone showing the live MCX 24K gold rate of ₹7,412 per gram"
             width={1280}
             height={1600}
