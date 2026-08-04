@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import logo from "@/assets/vaultra-logo.png";
 import heroImg from "@/assets/hero-digital-gold-xxxx.jpg";
+import { toast } from "sonner";
+import { X, Volume2, VolumeX } from "lucide-react";
 
 
 export const Route = createFileRoute("/")({
@@ -210,8 +212,175 @@ function PhoneMockup() {
 
 
 function Index() {
+  const [name, setName] = useState("");
+  const [number, setNumber] = useState("");
+  const [showroom, setShowroom] = useState("");
+  const [city, setCity] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [showVideoPopup, setShowVideoPopup] = useState(true);
+  const [canClickOutsideToClose, setCanClickOutsideToClose] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+
+  useEffect(() => {
+    if (!showVideoPopup) return;
+
+    // 6-second timer to enable click outside to close
+    const closeTimer = setTimeout(() => {
+      setCanClickOutsideToClose(true);
+    }, 6000);
+
+    // Autoplay handling
+    const playVideo = async () => {
+      if (videoRef.current) {
+        try {
+          // Attempt to play with sound
+          videoRef.current.muted = false;
+          setIsMuted(false);
+          await videoRef.current.play();
+        } catch (error) {
+          console.log("Autoplay with sound blocked, playing muted: ", error);
+          // If blocked, fallback to muted autoplay
+          if (videoRef.current) {
+            videoRef.current.muted = true;
+            setIsMuted(true);
+            try {
+              await videoRef.current.play();
+            } catch (muteError) {
+              console.error("Muted autoplay failed: ", muteError);
+            }
+          }
+        }
+      }
+    };
+
+    // Delay play slightly to allow DOM binding
+    const playTimer = setTimeout(playVideo, 100);
+
+    return () => {
+      clearTimeout(closeTimer);
+      clearTimeout(playTimer);
+    };
+  }, [showVideoPopup]);
+
+  const toggleMute = () => {
+    if (videoRef.current) {
+      const newMuted = !videoRef.current.muted;
+      videoRef.current.muted = newMuted;
+      setIsMuted(newMuted);
+    }
+  };
+
+  const handleBackdropClick = (e: React.MouseEvent) => {
+    if (e.target === e.currentTarget && canClickOutsideToClose) {
+      handleClosePopup();
+    }
+  };
+
+  const handleClosePopup = () => {
+    if (videoRef.current) {
+      videoRef.current.pause();
+    }
+    setShowVideoPopup(false);
+  };
+
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const sheetUrl = import.meta.env.VITE_GOOGLE_SHEET_URL;
+    if (!sheetUrl) {
+      toast.error("Google Sheet webhook URL is not configured. Please add VITE_GOOGLE_SHEET_URL to your environment.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    const toastId = toast.loading("Submitting inquiry...");
+
+    try {
+      // Apps Script web app endpoint requires text/plain body to avoid preflight CORS check
+      await fetch(sheetUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain"
+        },
+        body: JSON.stringify({
+          name,
+          number,
+          showroom,
+          city
+        })
+      });
+
+      toast.success("Inquiry submitted successfully! We will contact you soon.", { id: toastId });
+      setName("");
+      setNumber("");
+      setShowroom("");
+      setCity("");
+    } catch (error) {
+      console.error("Error submitting inquiry:", error);
+      toast.error("Failed to submit inquiry. Please try again.", { id: toastId });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
+      {showVideoPopup && (
+        <div 
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 transition-all duration-300"
+          onClick={handleBackdropClick}
+        >
+          <div className="relative flex flex-col items-center">
+            {/* Mobile Format Frame (Phone Mockup) */}
+            <div className="relative w-[280px] sm:w-[320px] aspect-[9/16] bg-black rounded-[36px] border-[6px] sm:border-[8px] border-neutral-800 shadow-[0_0_50px_rgba(0,0,0,0.8)] overflow-hidden flex flex-col justify-center items-center">
+              {/* Home Indicator / Notch styling for realism */}
+              <div className="absolute top-3 z-10 w-28 h-4 bg-neutral-900 rounded-full flex justify-center items-center">
+                <div className="w-12 h-1 bg-neutral-800 rounded-full" />
+              </div>
+
+              <video
+                ref={videoRef}
+                src="/vaultra-video.mp4"
+                playsInline
+                autoPlay
+                className="w-full h-full object-cover"
+              />
+
+
+              {/* Controls inside video (Mute toggle, close) */}
+              <div className="absolute top-5 right-5 z-20 flex gap-2">
+                <button
+                  onClick={toggleMute}
+                  className="p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white transition-colors"
+                  aria-label={isMuted ? "Unmute video" : "Mute video"}
+                >
+                  {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                </button>
+                <button
+                  onClick={handleClosePopup}
+                  className="p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white transition-colors"
+                  aria-label="Close video"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Bottom Home bar mockup */}
+              <div className="absolute bottom-2 z-10 w-24 h-1 bg-neutral-700 rounded-full" />
+            </div>
+
+            {/* Helper message below phone */}
+            <p className="mt-4 text-xs text-white/60 tracking-wider transition-opacity duration-300">
+              {canClickOutsideToClose ? "Click outside to skip" : "Closing enabled in 6s..."}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Nav */}
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/85 backdrop-blur">
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
@@ -454,7 +623,7 @@ function Index() {
         </p>
         <form
           className="mx-auto mt-10 grid max-w-lg gap-4 text-left"
-          onSubmit={(e) => e.preventDefault()}
+          onSubmit={handleSubmit}
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -466,7 +635,10 @@ function Index() {
                 type="text"
                 required
                 maxLength={100}
-                className="mt-1.5 w-full rounded-sm border border-input bg-card px-4 py-3.5 text-sm outline-none placeholder:text-muted-foreground focus:border-gold"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                disabled={isSubmitting}
+                className="mt-1.5 w-full rounded-sm border border-input bg-card px-4 py-3.5 text-sm outline-none placeholder:text-muted-foreground focus:border-gold disabled:opacity-55"
               />
             </div>
             <div>
@@ -478,7 +650,10 @@ function Index() {
                 type="tel"
                 required
                 maxLength={20}
-                className="mt-1.5 w-full rounded-sm border border-input bg-card px-4 py-3.5 text-sm outline-none placeholder:text-muted-foreground focus:border-gold"
+                value={number}
+                onChange={(e) => setNumber(e.target.value)}
+                disabled={isSubmitting}
+                className="mt-1.5 w-full rounded-sm border border-input bg-card px-4 py-3.5 text-sm outline-none placeholder:text-muted-foreground focus:border-gold disabled:opacity-55"
               />
             </div>
           </div>
@@ -492,7 +667,10 @@ function Index() {
                 type="text"
                 required
                 maxLength={120}
-                className="mt-1.5 w-full rounded-sm border border-input bg-card px-4 py-3.5 text-sm outline-none placeholder:text-muted-foreground focus:border-gold"
+                value={showroom}
+                onChange={(e) => setShowroom(e.target.value)}
+                disabled={isSubmitting}
+                className="mt-1.5 w-full rounded-sm border border-input bg-card px-4 py-3.5 text-sm outline-none placeholder:text-muted-foreground focus:border-gold disabled:opacity-55"
               />
             </div>
             <div>
@@ -504,15 +682,19 @@ function Index() {
                 type="text"
                 required
                 maxLength={80}
-                className="mt-1.5 w-full rounded-sm border border-input bg-card px-4 py-3.5 text-sm outline-none placeholder:text-muted-foreground focus:border-gold"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                disabled={isSubmitting}
+                className="mt-1.5 w-full rounded-sm border border-input bg-card px-4 py-3.5 text-sm outline-none placeholder:text-muted-foreground focus:border-gold disabled:opacity-55"
               />
             </div>
           </div>
           <button
             type="submit"
-            className="mt-2 w-full rounded-sm bg-primary px-7 py-3.5 text-[11px] tracked text-primary-foreground transition-colors hover:bg-forest"
+            disabled={isSubmitting}
+            className="mt-2 w-full rounded-sm bg-primary px-7 py-3.5 text-[11px] tracked text-primary-foreground transition-colors hover:bg-forest disabled:opacity-55"
           >
-            Inquiry Now
+            {isSubmitting ? "Submitting..." : "Inquiry Now"}
           </button>
         </form>
       </section>
