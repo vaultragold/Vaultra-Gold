@@ -222,6 +222,7 @@ function Index() {
   const [showVideoPopup, setShowVideoPopup] = useState(true);
   const [canClickOutsideToClose, setCanClickOutsideToClose] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+  const [isVideoLoading, setIsVideoLoading] = useState(true);
 
   useEffect(() => {
     if (!showVideoPopup) return;
@@ -231,6 +232,23 @@ function Index() {
       setCanClickOutsideToClose(true);
     }, 6000);
 
+    // Global interaction listener to unmute on first click/touch anywhere
+    const handleGlobalInteraction = () => {
+      if (videoRef.current) {
+        videoRef.current.muted = false;
+        setIsMuted(false);
+      }
+      cleanupListeners();
+    };
+
+    const cleanupListeners = () => {
+      document.removeEventListener("click", handleGlobalInteraction);
+      document.removeEventListener("touchstart", handleGlobalInteraction);
+    };
+
+    document.addEventListener("click", handleGlobalInteraction);
+    document.addEventListener("touchstart", handleGlobalInteraction);
+
     // Autoplay handling
     const playVideo = async () => {
       if (videoRef.current) {
@@ -239,6 +257,7 @@ function Index() {
           videoRef.current.muted = false;
           setIsMuted(false);
           await videoRef.current.play();
+          cleanupListeners();
         } catch (error) {
           console.log("Autoplay with sound blocked, playing muted: ", error);
           // If blocked, fallback to muted autoplay
@@ -261,6 +280,7 @@ function Index() {
     return () => {
       clearTimeout(closeTimer);
       clearTimeout(playTimer);
+      cleanupListeners();
     };
   }, [showVideoPopup]);
 
@@ -284,6 +304,7 @@ function Index() {
     }
     setShowVideoPopup(false);
   };
+
 
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -347,8 +368,20 @@ function Index() {
                 src="/vaultra-video.mp4"
                 playsInline
                 autoPlay
+                preload="auto"
+                onPlaying={() => setIsVideoLoading(false)}
+                onWaiting={() => setIsVideoLoading(true)}
                 className="w-full h-full object-cover"
               />
+
+              {/* Gold Loading Spinner Overlay */}
+              {isVideoLoading && (
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/90">
+                  <div className="h-10 w-10 animate-spin rounded-full border-4 border-gold/30 border-t-gold" />
+                  <p className="mt-3 text-[10px] tracking-widest text-gold animate-pulse">LOADING VIDEO</p>
+                </div>
+              )}
+
 
 
               {/* Controls inside video (Mute toggle, close) */}
