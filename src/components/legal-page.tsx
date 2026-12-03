@@ -3,15 +3,15 @@ import logo from "@/assets/vaultra-logo.png";
 
 export const COMPANY = {
   brand: "Vaultra",
-  legalName: "VAULTRA GOLD PVT LTD",
+  legalName: "VAULTRA GOLD PRIVATE LIMITED",
+  gstin: "24AAMCV3186B1ZC",
   addressLines: [
-    "209, The Keshavbaug Capital",
-    "Near ITC NARMADA HOTEL,",
-    "132 feet ring road, Satellite,",
-    "Ahmedabad - 380015",
+    "A 402, 403, Palladian,",
+    "Prenatrith Derasar Chowk, Satelite,",
+    "Ahmedabad, Gujarat - 380054",
   ],
   address:
-    "209, The Keshavbaug Capital, Near ITC Narmada Hotel, 132 Feet Ring Road, Satellite, Ahmedabad - 380015, Gujarat, India",
+    "A 402, 403, Palladian, Prenatrith Derasar Chowk, Satelite, Ahmedabad, Gujarat - 380054, India",
   phone: "+91 99748 64441",
   phoneHref: "tel:+919974864441",
   email: "Info@vaultragold.com",
@@ -33,6 +33,8 @@ export function ContactBox() {
     <div className="mt-4 rounded-sm border border-border border-l-4 border-l-gold bg-card p-5 text-sm leading-relaxed text-emerald">
       <strong className="block">{COMPANY.legalName}</strong>
       {COMPANY.address}
+      <br />
+      GSTIN: {COMPANY.gstin}
       <br />
       Phone:{" "}
       <a href={COMPANY.phoneHref} className="underline hover:text-gold">
@@ -67,6 +69,7 @@ export function SiteFooter() {
                 {line}
               </span>
             ))}
+            <span className="mt-2 block">GSTIN: {COMPANY.gstin}</span>
           </address>
         </div>
         <div>

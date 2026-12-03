@@ -5,7 +5,7 @@ export const Route = createFileRoute("/contact")({
   head: () =>
     legalHead(
       "Contact Us",
-      "Contact Vaultra Gold Pvt Ltd: operating address, e-mail and phone number.",
+      "Contact Vaultra Gold Private Limited: operating address, e-mail and phone number.",
     ),
   component: Contact,
 });
@@ -27,6 +27,10 @@ function Contact() {
           <tr>
             <th>Brand</th>
             <td>{COMPANY.brand}</td>
+          </tr>
+          <tr>
+            <th>GSTIN</th>
+            <td>{COMPANY.gstin}</td>
           </tr>
           <tr>
             <th>Operating address</th>

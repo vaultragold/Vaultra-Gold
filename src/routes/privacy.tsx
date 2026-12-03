@@ -5,7 +5,7 @@ export const Route = createFileRoute("/privacy")({
   head: () =>
     legalHead(
       "Privacy Policy",
-      "How Vaultra Gold Pvt Ltd collects, uses and protects information on vaultragold.com and on the Vaultra platform.",
+      "How Vaultra Gold Private Limited collects, uses and protects information on vaultragold.com and on the Vaultra platform.",
     ),
   component: Privacy,
 });
