@@ -4,6 +4,7 @@ import logo from "@/assets/vaultra-logo.png";
 import heroImg from "@/assets/hero-digital-gold-xxxx.jpg";
 import { toast } from "sonner";
 import { X, Volume2, VolumeX } from "lucide-react";
+import { SiteFooter } from "@/components/legal-page";
 
 
 export const Route = createFileRoute("/")({
@@ -733,61 +734,7 @@ function Index() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-emerald text-ivory">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-3 md:items-start">
-          <div className="max-w-xs">
-            <p className="font-display text-2xl tracking-[0.3em] text-ivory">VAULTRA</p>
-            <p className="mt-4 text-xs leading-relaxed text-champagne/80">
-              The modern vault for timeless gold. White-label digital gold infrastructure for
-              jewellers. Formerly DIGI Gold white label App developer · Est. 2026.
-            </p>
-          </div>
-          <div>
-            <p className="text-[10px] tracked text-gold">Address</p>
-            <address className="mt-3 not-italic text-xs leading-relaxed text-champagne/80">
-              <strong className="block text-ivory">VAULTRA GOLD PVT LTD</strong>
-              209, The Keshavbaug Capital
-              <br />
-              Near ITC NARMADA HOTEL,
-              <br />
-              132 feet ring road, Satellite,
-              <br />
-              Ahmedabad - 380015
-            </address>
-          </div>
-          <div>
-            <p className="text-[10px] tracked text-gold">Contact</p>
-            <p className="mt-3 text-xs leading-relaxed text-champagne/80">
-              <a href="tel:+919974864441" className="text-ivory hover:text-gold">
-                +91 99748 64441
-              </a>
-              <br />
-              <a href="mailto:Info@vaultragold.com" className="hover:text-gold">
-                Info@vaultragold.com
-              </a>
-            </p>
-            <div className="mt-6 grid grid-cols-2 gap-x-12 gap-y-2 text-xs text-champagne/80">
-              <a href="#how" className="hover:text-gold">
-                How it works
-              </a>
-              <a href="#platform" className="hover:text-gold">
-                Platform
-              </a>
-              <a href="#pricing" className="hover:text-gold">
-                Pricing
-              </a>
-              <a href="#faq" className="hover:text-gold">
-                FAQ
-              </a>
-            </div>
-          </div>
-        </div>
-        <div className="border-t border-ivory/10">
-          <p className="mx-auto max-w-6xl px-6 py-6 text-[10px] tracked text-champagne/60">
-            © 2026 Vaultra · Gold prices are market linked · Investments carry risk
-          </p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
